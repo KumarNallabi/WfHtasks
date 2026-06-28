@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Clone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables for Dark Theme (Modern YouTube default) */
+        :root {
+            --bg-color: #0f0f0f;
+            --text-color: #f1f1f1;
+            --text-muted: #aaaaaa;
+            --border-color: #3f3f3f;
+            --hover-bg: #272727;
+            --search-bg: #121212;
+            --search-border: #303030;
+            --brand-color: #ff0000;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ================= HEADER ================= */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 56px;
+            padding: 0 16px;
+            background-color: var(--bg-color);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-icon, .icon-btn {
+            color: var(--text-color);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-icon:hover, .icon-btn:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .yt-logo {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            cursor: pointer;
+        }
+
+        .yt-logo .material-icons-outlined {
+            color: var(--brand-color);
+            font-size: 28px;
+        }
+
+        .header-center {
+            display: flex;
+            align-items: center;
+            flex: 0 1 720px;
+            gap: 12px;
+        }
+
+        .search-bar {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            border: 1px solid var(--search-border);
+            border-radius: 40px;
+            background-color: var(--search-bg);
+            overflow: hidden;
+            height: 40px;
+            margin-left: 40px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 16px;
+            padding: 0 16px;
+            outline: none;
+        }
+
+        .search-btn {
+            background-color: #222222;
+            border: none;
+            border-left: 1px solid var(--search-border);
+            color: var(--text-color);
+            padding: 0 20px;
+            height: 100%;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .search-btn:hover {
+            background-color: var(--border-color);
+        }
+
+        .mic-btn {
+            background-color: #181818;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mic-btn:hover { background-color: var(--border-color); }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        /* ================= SIDEBAR ================= */
+        .sidebar {
+            width: 240px;
+            position: fixed;
+            top: 56px;
+            left: 0;
+            height: calc(100vh - 56px);
+            background-color: var(--bg-color);
+            padding: 12px;
+            overflow-y: auto;
+            transition: width 0.2s;
+        }
+
+        /* Hide scrollbar for sidebar */
+        .sidebar::-webkit-scrollbar { display: none; }
+        .sidebar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            gap: 20px;
+        }
+
+        .nav-item:hover {
+            background-color: var(--hover-bg);
+        }
+
+        .nav-item.active {
+            background-color: var(--hover-bg);
+            font-weight: 500;
+        }
+
+        .nav-item span:last-child {
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 12px 0;
+        }
+
+        /* ================= MAIN CONTENT ================= */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 56px;
+            padding: 24px;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            transition: margin-left 0.2s;
+        }
+
+        /* Categories Filter Bar */
+        .categories {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 24px;
+        }
+        
+        .categories::-webkit-scrollbar { display: none; }
+
+        .category-pill {
+            background-color: var(--hover-bg);
+            color: var(--text-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .category-pill:hover {
+            background-color: #3f3f3f;
+        }
+
+        .category-pill.active {
+            background-color: var(--text-color);
+            color: var(--bg-color);
+        }
+
+        /* ================= VIDEO GRID ================= */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            row-gap: 40px;
+        }
+
+        .video-card {
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .video-card:hover .thumbnail {
+            border-radius: 0;
+            transition: border-radius 0.2s;
+        }
+
+        .thumbnail-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            margin-bottom: 12px;
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            transition: border-radius 0.2s;
+        }
+
+        .duration {
+            position: absolute;
+            bottom: 6px;
+            right: 6px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            font-size: 12px;
+            padding: 3px 4px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .video-details {
+            display: flex;
+            gap: 12px;
+            padding-right: 24px;
+        }
+
+        .channel-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .video-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .channel-name, .video-stats {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .channel-name:hover {
+            color: var(--text-color);
+        }
+
+        /* ================= MEDIA QUERIES ================= */
+        
+        /* Tablet & Small Desktops: Collapse Sidebar into Mini-Sidebar */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 72px;
+                padding: 4px;
+            }
+            .nav-item {
+                flex-direction: column;
+                gap: 6px;
+                padding: 16px 0;
+            }
+            .nav-item span:last-child {
+                font-size: 10px;
+            }
+            .sidebar-divider, .extended-nav {
+                display: none;
+            }
+            .main-content {
+                margin-left: 72px;
+            }
+        }
+
+        /* Mobile Screens */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none; /* Hide sidebar completely */
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+            .header-center {
+                flex: 1;
+            }
+            .search-bar {
+                margin-left: 10px;
+            }
+            .mic-btn, .header-right .icon-btn {
+                display: none; /* Simplify header for mobile */
+            }
+            .video-grid {
+                grid-template-columns: 1fr; /* Single column layout on phones */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="menu-icon material-icons-outlined">menu</div>
+            <div class="yt-logo" onclick="window.location.href='https://www.youtube.com'">
+                <span class="material-icons-outlined" style="color: red;">play_circle_filled</span>
+                YouTube
+            </div>
+        </div>
+
+        <div class="header-center">
+            <div class="search-bar">
+                <input type="text" placeholder="Search">
+                <button class="search-btn">
+                    <span class="material-icons-outlined">search</span>
+                </button>
+            </div>
+            <button class="mic-btn">
+                <span class="material-icons-outlined">mic</span>
+            </button>
+        </div>
+
+        <div class="header-right">
+            <div class="icon-btn material-icons-outlined">video_call</div>
+            <div class="icon-btn material-icons-outlined">notifications</div>
+            <img src="https://i.pravatar.cc/150?img=11" alt="User Avatar" class="avatar">
+        </div>
+    </header>
+
+    <aside class="sidebar">
+        <div class="nav-item active">
+            <span class="material-icons-outlined">home</span>
+            <span>Home</span>
+        </div>
+        <div class="nav-item">
+            <span class="material-icons-outlined">bolt</span>
+            <span>Shorts</span>
+        </div>
+        <div class="nav-item">
+            <span class="material-icons-outlined">subscriptions</span>
+            <span>Subscriptions</span>
+        </div>
+        
+        <div class="sidebar-divider"></div>
+        
+        <div class="extended-nav">
+            <div class="nav-item">
+                <span class="material-icons-outlined">video_library</span>
+                <span>Library</span>
+            </div>
+            <div class="nav-item">
+                <span class="material-icons-outlined">history</span>
+                <span>History</span>
+            </div>
+            <div class="nav-item">
+                <span class="material-icons-outlined">smart_display</span>
+                <span>Your videos</span>
+            </div>
+            <div class="nav-item">
+                <span class="material-icons-outlined">watch_later</span>
+                <span>Watch later</span>
+            </div>
+            <div class="sidebar-divider"></div>
+            <h4 style="padding: 8px 12px; font-size: 16px; margin-top: 8px;">Explore</h4>
+            <div class="nav-item">
+                <span class="material-icons-outlined">local_fire_department</span>
+                <span>Trending</span>
+            </div>
+            <div class="nav-item">
+                <span class="material-icons-outlined">music_note</span>
+                <span>Music</span>
+            </div>
+            <div class="nav-item">
+                <span class="material-icons-outlined">sports_esports</span>
+                <span>Gaming</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        
+        <div class="categories">
+            <div class="category-pill active">All</div>
+            <div class="category-pill">Gaming</div>
+            <div class="category-pill">Music</div>
+            <div class="category-pill">Live</div>
+            <div class="category-pill">Python</div>
+            <div class="category-pill">Web Development</div>
+            <div class="category-pill">Mixes</div>
+            <div class="category-pill">Gadgets</div>
+            <div class="category-pill">Podcasts</div>
+            <div class="category-pill">Data Structures</div>
+            <div class="category-pill">Recently uploaded</div>
+        </div>
+
+        <div class="video-grid">
+            
+            <a href="https://www.youtube.com/watch?v=kqtD5dpn9C8" target="_blank">
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Thumbnail" class="thumbnail">
+                        <span class="duration">12:34</span>
+                    </div>
+                    <div class="video-details">
+                        <img src="https://i.pravatar.cc/150?img=32" alt="Channel" class="channel-avatar">
+                        <div class="video-info">
+                            <h3 class="video-title">Learn Python Full Stack Development in 12 Hours | Complete Course</h3>
+                            <span class="channel-name">DevAcademy</span>
+                            <span class="video-stats">1.2M views • 3 months ago</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://www.youtube.com/watch?v=1Rs2ND1ryYc" target="_blank">
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Thumbnail" class="thumbnail">
+                        <span class="duration">8:15</span>
+                    </div>
+                    <div class="video-details">
+                        <img src="https://i.pravatar.cc/150?img=12" alt="Channel" class="channel-avatar">
+                        <div class="video-info">
+                            <h3 class="video-title">Top 10 Gaming Setups of 2026 - Ultimate Desk Tour</h3>
+                            <span class="channel-name">Tech Haven</span>
+                            <span class="video-stats">850K views • 1 week ago</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://www.youtube.com/watch?v=mG095z9a7wA" target="_blank">
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Thumbnail" class="thumbnail">
+                        <span class="duration">24:50</span>
+                    </div>
+                    <div class="video-details">
+                        <img src="https://i.pravatar.cc/150?img=68" alt="Channel" class="channel-avatar">
+                        <div class="video-info">
+                            <h3 class="video-title">CSS Grid vs Flexbox - Which one should you use? (Deep Dive)</h3>
+                            <span class="channel-name">Code Masters</span>
+                            <span class="video-stats">432K views • 2 weeks ago</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank">
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://images.unsplash.com/photo-1516280440504-45ea07f79924?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Thumbnail" class="thumbnail">
+                        <span class="duration">3:32</span>
+                    </div>
+                    <div class="video-details">
+                        <img src="https://i.pravatar.cc/150?img=47" alt="Channel" class="channel-avatar">
+                        <div class="video-info">
+                            <h3 class="video-title">Lofi Hip Hop Radio - Beats to Relax/Study to 🎧</h3>
+                            <span class="channel-name">Chill Vibes Music</span>
+                            <span class="video-stats">15M views • LIVE</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://www.youtube.com/watch?v=2ot_5D_o4nU" target="_blank">
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Thumbnail" class="thumbnail">
+                        <span class="duration">10:05</span>
+                    </div>
+                    <div class="video-details">
+                        <img src="https://i.pravatar.cc/150?img=59" alt="Channel" class="channel-avatar">
+                        <div class="video-info">
+                            <h3 class="video-title">I built a YouTube Clone using ONLY HTML and CSS!</h3>
+                            <span class="channel-name">Frontend Daily</span>
+                            <span class="video-stats">98K views • 2 days ago</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://www.youtube.com/watch?v=tFZw_L-HhL8" target="_blank">
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Thumbnail" class="thumbnail">
+                        <span class="duration">18:22</span>
+                    </div>
+                    <div class="video-details">
+                        <img src="https://i.pravatar.cc/150?img=60" alt="Channel" class="channel-avatar">
+                        <div class="video-info">
+                            <h3 class="video-title">Understanding the Universe: Black Holes Explained</h3>
+                            <span class="channel-name">Space Docs</span>
+                            <span class="video-stats">2.4M views • 1 year ago</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://www.youtube.com/watch?v=1v_4T6la_hE" target="_blank">
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://images.unsplash.com/photo-1493770348161-369560ae357d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Thumbnail" class="thumbnail">
+                        <span class="duration">14:10</span>
+                    </div>
+                    <div class="video-details">
+                        <img src="https://i.pravatar.cc/150?img=25" alt="Channel" class="channel-avatar">
+                        <div class="video-info">
+                            <h3 class="video-title">10 Healthy Breakfast Ideas in 5 Minutes</h3>
+                            <span class="channel-name">Chef's Kitchen</span>
+                            <span class="video-stats">320K views • 5 months ago</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://www.youtube.com/watch?v=xT58hBw5p8E" target="_blank">
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Thumbnail" class="thumbnail">
+                        <span class="duration">45:00</span>
+                    </div>
+                    <div class="video-details">
+                        <img src="https://i.pravatar.cc/150?img=33" alt="Channel" class="channel-avatar">
+                        <div class="video-info">
+                            <h3 class="video-title">Startup Advice: How to pitch to investors in 2026</h3>
+                            <span class="channel-name">Venture Capital Insights</span>
+                            <span class="video-stats">110K views • 3 weeks ago</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+        </div>
+    </main>
+
+</body>
+</html>
